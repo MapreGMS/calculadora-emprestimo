@@ -111,3 +111,37 @@ def test_multa_nao_aplica_desconto_ou_acrescimo_por_perfil(perfil):
 
     # Assert
     assert multa == Decimal("35.00")
+
+
+@pytest.mark.parametrize("dias_invalidos", [-1, -5, 2.5, "4", None, True, False])
+def test_calcular_multa_dias_atraso_invalidos_lanca_value_error(dias_invalidos):
+    # Arrange
+    calculadora = CalculadoraEmprestimo()
+
+    # Act & Assert
+    with pytest.raises(ValueError):
+        calculadora.calcular_multa(
+            dias_atraso=dias_invalidos, perfil=PerfilUsuario.GRADUACAO
+        )
+
+
+@pytest.mark.parametrize(
+    "dias_atraso, perfil_invalido",
+    [
+        (0, None),
+        (1, ""),
+        (2, "DESCONHECIDO"),
+        (3, 999),
+        (5, None),
+        (15, "EXTERNO"),
+    ],
+)
+def test_calcular_multa_perfil_invalido_lanca_value_error_mesmo_na_isencao(
+    dias_atraso, perfil_invalido
+):
+    # Arrange
+    calculadora = CalculadoraEmprestimo()
+
+    # Act & Assert
+    with pytest.raises(ValueError):
+        calculadora.calcular_multa(dias_atraso=dias_atraso, perfil=perfil_invalido)

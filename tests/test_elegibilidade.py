@@ -242,3 +242,71 @@ def test_usuario_com_pendencia_e_limite_excedido_lanca_erro_pendencia():
             livros_solicitados=2,
             possui_pendencias=True,
         )
+
+
+@pytest.mark.parametrize("perfil_invalido", [None, "VISITANTE", "", 123])
+def test_validar_emprestimo_perfil_invalido_lanca_value_error(perfil_invalido):
+    # Arrange
+    calculadora = CalculadoraEmprestimo()
+
+    # Act & Assert
+    with pytest.raises(ValueError):
+        calculadora.validar_emprestimo(
+            perfil=perfil_invalido,
+            livros_atuais=0,
+            livros_solicitados=1,
+            possui_pendencias=False,
+        )
+
+
+@pytest.mark.parametrize("livros_atuais_invalido", [-1, -5, 1.5, "1", None, True, False])
+def test_validar_emprestimo_livros_atuais_invalido_lanca_value_error(
+    livros_atuais_invalido,
+):
+    # Arrange
+    calculadora = CalculadoraEmprestimo()
+
+    # Act & Assert
+    with pytest.raises(ValueError):
+        calculadora.validar_emprestimo(
+            perfil=PerfilUsuario.GRADUACAO,
+            livros_atuais=livros_atuais_invalido,
+            livros_solicitados=1,
+            possui_pendencias=False,
+        )
+
+
+@pytest.mark.parametrize(
+    "livros_solicitados_invalido", [0, -1, -2, 1.5, "1", None, True, False]
+)
+def test_validar_emprestimo_livros_solicitados_invalido_lanca_value_error(
+    livros_solicitados_invalido,
+):
+    # Arrange
+    calculadora = CalculadoraEmprestimo()
+
+    # Act & Assert
+    with pytest.raises(ValueError):
+        calculadora.validar_emprestimo(
+            perfil=PerfilUsuario.GRADUACAO,
+            livros_atuais=0,
+            livros_solicitados=livros_solicitados_invalido,
+            possui_pendencias=False,
+        )
+
+
+@pytest.mark.parametrize("pendencia_invalida", ["nao", 1, 0, None])
+def test_validar_emprestimo_indicador_pendencias_invalido_lanca_value_error(
+    pendencia_invalida,
+):
+    # Arrange
+    calculadora = CalculadoraEmprestimo()
+
+    # Act & Assert
+    with pytest.raises(ValueError):
+        calculadora.validar_emprestimo(
+            perfil=PerfilUsuario.GRADUACAO,
+            livros_atuais=0,
+            livros_solicitados=1,
+            possui_pendencias=pendencia_invalida,
+        )
