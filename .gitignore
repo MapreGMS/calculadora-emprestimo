@@ -1,9 +1,10 @@
-# Ambiente virtual
+# Ambientes virtuais
 .venv/
 venv/
 
 # Caches e bytecode Python
 __pycache__/
+*.pyc
 *.py[cod]
 *$py.class
 
@@ -11,11 +12,14 @@ __pycache__/
 .pytest_cache/
 .coverage
 .coverage.*
-htmlcov/
 coverage.json
+htmlcov/
 
-# Arquivos de sistema e temporários
+# Variáveis de ambiente, IDEs e sistema
+.env
 .DS_Store
+.idea/
+.vscode/
 *.log
 *.tmp
 *.swp
