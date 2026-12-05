@@ -1,3 +1,5 @@
+"""Testes unitários de elegibilidade e prazo de empréstimo (RF01)."""
+
 import pytest
 
 from src.calculadora_emprestimo import CalculadoraEmprestimo, PerfilUsuario
@@ -9,6 +11,7 @@ from src.excecoes import (
 
 
 def test_graduacao_sem_livros_atuais_retorna_prazo_15_dias():
+    """Verifica prazo de 15 dias para graduação sem empréstimos ativos."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 
@@ -25,6 +28,7 @@ def test_graduacao_sem_livros_atuais_retorna_prazo_15_dias():
 
 
 def test_graduacao_abaixo_do_limite_soma_2_livros():
+    """Verifica aprovação para graduação abaixo do limite (soma = 2)."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 
@@ -41,6 +45,7 @@ def test_graduacao_abaixo_do_limite_soma_2_livros():
 
 
 def test_graduacao_no_limite_exato_soma_3_livros():
+    """Verifica aprovação para graduação no limite exato (soma = 3)."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 
@@ -57,6 +62,7 @@ def test_graduacao_no_limite_exato_soma_3_livros():
 
 
 def test_graduacao_acima_do_limite_soma_4_livros_lanca_excecao():
+    """Verifica recusa para graduação acima do limite (soma = 4)."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 
@@ -73,6 +79,7 @@ def test_graduacao_acima_do_limite_soma_4_livros_lanca_excecao():
 
 
 def test_graduacao_ja_no_limite_solicitando_mais_um_lanca_excecao():
+    """Verifica recusa para graduação já no limite solicitando mais um livro."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 
@@ -87,6 +94,7 @@ def test_graduacao_ja_no_limite_solicitando_mais_um_lanca_excecao():
 
 
 def test_pos_graduacao_abaixo_do_limite_soma_4_livros():
+    """Verifica aprovação para pós-graduação abaixo do limite (soma = 4)."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 
@@ -103,6 +111,7 @@ def test_pos_graduacao_abaixo_do_limite_soma_4_livros():
 
 
 def test_pos_graduacao_no_limite_exato_soma_5_livros():
+    """Verifica aprovação para pós-graduação no limite exato (soma = 5)."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 
@@ -119,6 +128,7 @@ def test_pos_graduacao_no_limite_exato_soma_5_livros():
 
 
 def test_pos_graduacao_acima_do_limite_soma_6_livros_lanca_excecao():
+    """Verifica recusa para pós-graduação acima do limite (soma = 6)."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 
@@ -133,6 +143,7 @@ def test_pos_graduacao_acima_do_limite_soma_6_livros_lanca_excecao():
 
 
 def test_pos_graduacao_ja_no_limite_solicitando_mais_um_lanca_excecao():
+    """Verifica recusa para pós-graduação já no limite solicitando mais um livro."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 
@@ -147,6 +158,7 @@ def test_pos_graduacao_ja_no_limite_solicitando_mais_um_lanca_excecao():
 
 
 def test_professor_abaixo_do_limite_soma_9_livros():
+    """Verifica aprovação para professor abaixo do limite (soma = 9)."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 
@@ -163,6 +175,7 @@ def test_professor_abaixo_do_limite_soma_9_livros():
 
 
 def test_professor_no_limite_exato_soma_10_livros():
+    """Verifica aprovação para professor no limite exato (soma = 10)."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 
@@ -179,6 +192,7 @@ def test_professor_no_limite_exato_soma_10_livros():
 
 
 def test_professor_acima_do_limite_soma_11_livros_lanca_excecao():
+    """Verifica recusa para professor acima do limite (soma = 11)."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 
@@ -193,6 +207,7 @@ def test_professor_acima_do_limite_soma_11_livros_lanca_excecao():
 
 
 def test_professor_ja_no_limite_solicitando_mais_um_lanca_excecao():
+    """Verifica recusa para professor já no limite solicitando mais um livro."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 
@@ -215,6 +230,7 @@ def test_professor_ja_no_limite_solicitando_mais_um_lanca_excecao():
     ],
 )
 def test_usuario_com_pendencias_tem_emprestimo_recusado(perfil):
+    """Verifica bloqueio por pendências financeiras ou atrasos em todos os perfis."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 
@@ -231,6 +247,7 @@ def test_usuario_com_pendencias_tem_emprestimo_recusado(perfil):
 
 
 def test_usuario_com_pendencia_e_limite_excedido_lanca_erro_pendencia():
+    """Verifica prioridade do bloqueio por pendência quando limite também é excedido."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 
@@ -246,6 +263,7 @@ def test_usuario_com_pendencia_e_limite_excedido_lanca_erro_pendencia():
 
 @pytest.mark.parametrize("perfil_invalido", [None, "VISITANTE", "", 123])
 def test_validar_emprestimo_perfil_invalido_lanca_value_error(perfil_invalido):
+    """Verifica ValueError ao informar perfil nulo ou desconhecido."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 
@@ -263,6 +281,7 @@ def test_validar_emprestimo_perfil_invalido_lanca_value_error(perfil_invalido):
 def test_validar_emprestimo_livros_atuais_invalido_lanca_value_error(
     livros_atuais_invalido,
 ):
+    """Verifica ValueError para quantidade inválida de livros atuais."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 
@@ -282,6 +301,7 @@ def test_validar_emprestimo_livros_atuais_invalido_lanca_value_error(
 def test_validar_emprestimo_livros_solicitados_invalido_lanca_value_error(
     livros_solicitados_invalido,
 ):
+    """Verifica ValueError para quantidade inválida ou nula de livros solicitados."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 
@@ -299,6 +319,7 @@ def test_validar_emprestimo_livros_solicitados_invalido_lanca_value_error(
 def test_validar_emprestimo_indicador_pendencias_invalido_lanca_value_error(
     pendencia_invalida,
 ):
+    """Verifica ValueError para indicador de pendências não booleano."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 
@@ -323,6 +344,7 @@ def test_validar_emprestimo_indicador_pendencias_invalido_lanca_value_error(
 def test_usuario_sem_livros_atuais_pode_solicitar_limite_maximo_de_uma_vez(
     perfil, limite, prazo_esperado
 ):
+    """Verifica aprovação ao solicitar o limite completo partindo de zero livros atuais."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 
@@ -339,6 +361,7 @@ def test_usuario_sem_livros_atuais_pode_solicitar_limite_maximo_de_uma_vez(
 
 
 def test_validar_emprestimo_perfil_invalido_tem_prioridade_sobre_pendencia():
+    """Verifica que a validação de perfil ocorre antes das regras de negócio."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 

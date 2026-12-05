@@ -1,19 +1,31 @@
+"""Módulo de regras de negócio para elegibilidade de empréstimos e multas."""
+
 from decimal import Decimal
 from enum import Enum
+from typing import NamedTuple
 
 from src.excecoes import LimiteEmprestimosExcedidoError, PendenciaEmprestimoError
 
 
 class PerfilUsuario(Enum):
+    """Perfis de usuários atendidos pela biblioteca universitária."""
+
     GRADUACAO = "graduacao"
     POS_GRADUACAO = "pos_graduacao"
     PROFESSOR = "professor"
 
 
+class RegraPerfil(NamedTuple):
+    """Estrutura imutável com limite de livros simultâneos e prazo em dias."""
+
+    limite_livros: int
+    prazo_dias: int
+
+
 REGRAS_PERFIL = {
-    PerfilUsuario.GRADUACAO: {"limite": 3, "prazo": 15},
-    PerfilUsuario.POS_GRADUACAO: {"limite": 5, "prazo": 30},
-    PerfilUsuario.PROFESSOR: {"limite": 10, "prazo": 45},
+    PerfilUsuario.GRADUACAO: RegraPerfil(limite_livros=3, prazo_dias=15),
+    PerfilUsuario.POS_GRADUACAO: RegraPerfil(limite_livros=5, prazo_dias=30),
+    PerfilUsuario.PROFESSOR: RegraPerfil(limite_livros=10, prazo_dias=45),
 }
 
 DIAS_TOLERANCIA = 3
@@ -26,11 +38,15 @@ DUAS_CASAS = Decimal("0.01")
 
 
 class CalculadoraEmprestimo:
-    def _validar_perfil(self, perfil: PerfilUsuario) -> None:
+    """Componente responsável por validar empréstimos e calcular multas por atraso."""
+
+    @staticmethod
+    def _validar_perfil(perfil: PerfilUsuario) -> None:
         if not isinstance(perfil, PerfilUsuario):
             raise ValueError("Perfil de usuário nulo ou desconhecido.")
 
-    def _validar_inteiro(self, valor: int, nome_campo: str, minimo: int) -> None:
+    @staticmethod
+    def _validar_inteiro(valor: int, nome_campo: str, minimo: int) -> None:
         if isinstance(valor, bool) or not isinstance(valor, int):
             raise ValueError(f"{nome_campo} deve ser um número inteiro.")
         if valor < minimo:
@@ -43,6 +59,7 @@ class CalculadoraEmprestimo:
         livros_solicitados: int,
         possui_pendencias: bool,
     ) -> int:
+        """Valida a elegibilidade do empréstimo e retorna o prazo de devolução em dias."""
         self._validar_perfil(perfil)
         self._validar_inteiro(livros_atuais, "Quantidade de livros atuais", minimo=0)
         self._validar_inteiro(
@@ -56,17 +73,18 @@ class CalculadoraEmprestimo:
                 "Empréstimo recusado: usuário possui pendências financeiras ou atrasos."
             )
 
-        regras = REGRAS_PERFIL[perfil]
+        regra = REGRAS_PERFIL[perfil]
         total_livros = livros_atuais + livros_solicitados
 
-        if total_livros > regras["limite"]:
+        if total_livros > regra.limite_livros:
             raise LimiteEmprestimosExcedidoError(
-                f"Empréstimo recusado: limite máximo de {regras['limite']} livros excedido."
+                f"Empréstimo recusado: limite máximo de {regra.limite_livros} livros excedido."
             )
 
-        return regras["prazo"]
+        return regra.prazo_dias
 
     def calcular_multa(self, dias_atraso: int, perfil: PerfilUsuario) -> Decimal:
+        """Calcula o valor monetário da multa por atraso respeitando o teto máximo."""
         self._validar_perfil(perfil)
         self._validar_inteiro(dias_atraso, "Quantidade de dias de atraso", minimo=0)
 

@@ -1,3 +1,5 @@
+"""Testes unitários do cálculo de multa por atraso (RF02)."""
+
 from decimal import Decimal
 
 import pytest
@@ -15,6 +17,7 @@ from src.calculadora_emprestimo import CalculadoraEmprestimo, PerfilUsuario
     ],
 )
 def test_multa_faixa_isencao_ate_3_dias_retorna_zero(dias_atraso, perfil):
+    """Verifica isenção total de multa para atrasos entre 0 e 3 dias."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 
@@ -39,6 +42,7 @@ def test_multa_faixa_isencao_ate_3_dias_retorna_zero(dias_atraso, perfil):
 def test_multa_faixa_4_a_10_dias_cobra_2_50_por_dia_desde_o_primeiro(
     dias_atraso, perfil, valor_esperado
 ):
+    """Verifica cobrança de R$ 2,50 por dia desde o 1º dia para atrasos de 4 a 10 dias."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 
@@ -62,6 +66,7 @@ def test_multa_faixa_4_a_10_dias_cobra_2_50_por_dia_desde_o_primeiro(
 def test_multa_acima_de_10_dias_cobra_25_mais_5_por_dia_excedente(
     dias_atraso, perfil, valor_esperado
 ):
+    """Verifica cobrança de R$ 25,00 + R$ 5,00 por dia excedente acima de 10 dias."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 
@@ -83,6 +88,7 @@ def test_multa_acima_de_10_dias_cobra_25_mais_5_por_dia_excedente(
     ],
 )
 def test_multa_respeita_teto_maximo_de_150_reais(dias_atraso, perfil):
+    """Verifica aplicação do teto máximo de R$ 150,00 a partir de 35 dias."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 
@@ -103,6 +109,7 @@ def test_multa_respeita_teto_maximo_de_150_reais(dias_atraso, perfil):
     ],
 )
 def test_multa_nao_aplica_desconto_ou_acrescimo_por_perfil(perfil):
+    """Verifica que a multa é idêntica para todos os perfis sem regras adicionais."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 
@@ -115,6 +122,7 @@ def test_multa_nao_aplica_desconto_ou_acrescimo_por_perfil(perfil):
 
 @pytest.mark.parametrize("dias_invalidos", [-1, -5, 2.5, "4", None, True, False])
 def test_calcular_multa_dias_atraso_invalidos_lanca_value_error(dias_invalidos):
+    """Verifica ValueError para dias de atraso negativos ou de tipo inválido."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 
@@ -139,6 +147,7 @@ def test_calcular_multa_dias_atraso_invalidos_lanca_value_error(dias_invalidos):
 def test_calcular_multa_perfil_invalido_lanca_value_error_mesmo_na_isencao(
     dias_atraso, perfil_invalido
 ):
+    """Verifica validação de perfil nulo ou desconhecido mesmo na faixa de isenção."""
     # Arrange
     calculadora = CalculadoraEmprestimo()
 

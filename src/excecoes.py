@@ -1,3 +1,6 @@
+"""Exceções de regra de negócio para o componente CalculadoraEmprestimo."""
+
+
 class RegraNegocioError(Exception):
     """Exceção base para violações de regras de negócio da biblioteca."""
 
