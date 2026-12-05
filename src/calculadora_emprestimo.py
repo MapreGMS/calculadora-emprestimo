@@ -26,6 +26,16 @@ DUAS_CASAS = Decimal("0.01")
 
 
 class CalculadoraEmprestimo:
+    def _validar_perfil(self, perfil: PerfilUsuario) -> None:
+        if not isinstance(perfil, PerfilUsuario):
+            raise ValueError("Perfil de usuário nulo ou desconhecido.")
+
+    def _validar_inteiro(self, valor: int, nome_campo: str, minimo: int) -> None:
+        if isinstance(valor, bool) or not isinstance(valor, int):
+            raise ValueError(f"{nome_campo} deve ser um número inteiro.")
+        if valor < minimo:
+            raise ValueError(f"{nome_campo} não pode ser menor que {minimo}.")
+
     def validar_emprestimo(
         self,
         perfil: PerfilUsuario,
@@ -33,6 +43,14 @@ class CalculadoraEmprestimo:
         livros_solicitados: int,
         possui_pendencias: bool,
     ) -> int:
+        self._validar_perfil(perfil)
+        self._validar_inteiro(livros_atuais, "Quantidade de livros atuais", minimo=0)
+        self._validar_inteiro(
+            livros_solicitados, "Quantidade de livros solicitados", minimo=1
+        )
+        if not isinstance(possui_pendencias, bool):
+            raise ValueError("Indicador de pendências deve ser um valor booleano.")
+
         if possui_pendencias:
             raise PendenciaEmprestimoError(
                 "Empréstimo recusado: usuário possui pendências financeiras ou atrasos."
@@ -49,7 +67,8 @@ class CalculadoraEmprestimo:
         return regras["prazo"]
 
     def calcular_multa(self, dias_atraso: int, perfil: PerfilUsuario) -> Decimal:
-        _ = perfil
+        self._validar_perfil(perfil)
+        self._validar_inteiro(dias_atraso, "Quantidade de dias de atraso", minimo=0)
 
         if dias_atraso <= DIAS_TOLERANCIA:
             return Decimal("0.00")
