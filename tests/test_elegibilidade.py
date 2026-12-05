@@ -1,0 +1,244 @@
+import pytest
+
+from src.calculadora_emprestimo import CalculadoraEmprestimo, PerfilUsuario
+from src.excecoes import (
+    LimiteEmprestimosExcedidoError,
+    PendenciaEmprestimoError,
+    RegraNegocioError,
+)
+
+
+def test_graduacao_sem_livros_atuais_retorna_prazo_15_dias():
+    # Arrange
+    calculadora = CalculadoraEmprestimo()
+
+    # Act
+    prazo = calculadora.validar_emprestimo(
+        perfil=PerfilUsuario.GRADUACAO,
+        livros_atuais=0,
+        livros_solicitados=1,
+        possui_pendencias=False,
+    )
+
+    # Assert
+    assert prazo == 15
+
+
+def test_graduacao_abaixo_do_limite_soma_2_livros():
+    # Arrange
+    calculadora = CalculadoraEmprestimo()
+
+    # Act
+    prazo = calculadora.validar_emprestimo(
+        perfil=PerfilUsuario.GRADUACAO,
+        livros_atuais=1,
+        livros_solicitados=1,
+        possui_pendencias=False,
+    )
+
+    # Assert
+    assert prazo == 15
+
+
+def test_graduacao_no_limite_exato_soma_3_livros():
+    # Arrange
+    calculadora = CalculadoraEmprestimo()
+
+    # Act
+    prazo = calculadora.validar_emprestimo(
+        perfil=PerfilUsuario.GRADUACAO,
+        livros_atuais=1,
+        livros_solicitados=2,
+        possui_pendencias=False,
+    )
+
+    # Assert
+    assert prazo == 15
+
+
+def test_graduacao_acima_do_limite_soma_4_livros_lanca_excecao():
+    # Arrange
+    calculadora = CalculadoraEmprestimo()
+
+    # Act & Assert
+    with pytest.raises(LimiteEmprestimosExcedidoError) as exc_info:
+        calculadora.validar_emprestimo(
+            perfil=PerfilUsuario.GRADUACAO,
+            livros_atuais=2,
+            livros_solicitados=2,
+            possui_pendencias=False,
+        )
+
+    assert isinstance(exc_info.value, RegraNegocioError)
+
+
+def test_graduacao_ja_no_limite_solicitando_mais_um_lanca_excecao():
+    # Arrange
+    calculadora = CalculadoraEmprestimo()
+
+    # Act & Assert
+    with pytest.raises(LimiteEmprestimosExcedidoError):
+        calculadora.validar_emprestimo(
+            perfil=PerfilUsuario.GRADUACAO,
+            livros_atuais=3,
+            livros_solicitados=1,
+            possui_pendencias=False,
+        )
+
+
+def test_pos_graduacao_abaixo_do_limite_soma_4_livros():
+    # Arrange
+    calculadora = CalculadoraEmprestimo()
+
+    # Act
+    prazo = calculadora.validar_emprestimo(
+        perfil=PerfilUsuario.POS_GRADUACAO,
+        livros_atuais=2,
+        livros_solicitados=2,
+        possui_pendencias=False,
+    )
+
+    # Assert
+    assert prazo == 30
+
+
+def test_pos_graduacao_no_limite_exato_soma_5_livros():
+    # Arrange
+    calculadora = CalculadoraEmprestimo()
+
+    # Act
+    prazo = calculadora.validar_emprestimo(
+        perfil=PerfilUsuario.POS_GRADUACAO,
+        livros_atuais=2,
+        livros_solicitados=3,
+        possui_pendencias=False,
+    )
+
+    # Assert
+    assert prazo == 30
+
+
+def test_pos_graduacao_acima_do_limite_soma_6_livros_lanca_excecao():
+    # Arrange
+    calculadora = CalculadoraEmprestimo()
+
+    # Act & Assert
+    with pytest.raises(LimiteEmprestimosExcedidoError):
+        calculadora.validar_emprestimo(
+            perfil=PerfilUsuario.POS_GRADUACAO,
+            livros_atuais=3,
+            livros_solicitados=3,
+            possui_pendencias=False,
+        )
+
+
+def test_pos_graduacao_ja_no_limite_solicitando_mais_um_lanca_excecao():
+    # Arrange
+    calculadora = CalculadoraEmprestimo()
+
+    # Act & Assert
+    with pytest.raises(LimiteEmprestimosExcedidoError):
+        calculadora.validar_emprestimo(
+            perfil=PerfilUsuario.POS_GRADUACAO,
+            livros_atuais=5,
+            livros_solicitados=1,
+            possui_pendencias=False,
+        )
+
+
+def test_professor_abaixo_do_limite_soma_9_livros():
+    # Arrange
+    calculadora = CalculadoraEmprestimo()
+
+    # Act
+    prazo = calculadora.validar_emprestimo(
+        perfil=PerfilUsuario.PROFESSOR,
+        livros_atuais=5,
+        livros_solicitados=4,
+        possui_pendencias=False,
+    )
+
+    # Assert
+    assert prazo == 45
+
+
+def test_professor_no_limite_exato_soma_10_livros():
+    # Arrange
+    calculadora = CalculadoraEmprestimo()
+
+    # Act
+    prazo = calculadora.validar_emprestimo(
+        perfil=PerfilUsuario.PROFESSOR,
+        livros_atuais=5,
+        livros_solicitados=5,
+        possui_pendencias=False,
+    )
+
+    # Assert
+    assert prazo == 45
+
+
+def test_professor_acima_do_limite_soma_11_livros_lanca_excecao():
+    # Arrange
+    calculadora = CalculadoraEmprestimo()
+
+    # Act & Assert
+    with pytest.raises(LimiteEmprestimosExcedidoError):
+        calculadora.validar_emprestimo(
+            perfil=PerfilUsuario.PROFESSOR,
+            livros_atuais=6,
+            livros_solicitados=5,
+            possui_pendencias=False,
+        )
+
+
+def test_professor_ja_no_limite_solicitando_mais_um_lanca_excecao():
+    # Arrange
+    calculadora = CalculadoraEmprestimo()
+
+    # Act & Assert
+    with pytest.raises(LimiteEmprestimosExcedidoError):
+        calculadora.validar_emprestimo(
+            perfil=PerfilUsuario.PROFESSOR,
+            livros_atuais=10,
+            livros_solicitados=1,
+            possui_pendencias=False,
+        )
+
+
+@pytest.mark.parametrize(
+    "perfil",
+    [
+        PerfilUsuario.GRADUACAO,
+        PerfilUsuario.POS_GRADUACAO,
+        PerfilUsuario.PROFESSOR,
+    ],
+)
+def test_usuario_com_pendencias_tem_emprestimo_recusado(perfil):
+    # Arrange
+    calculadora = CalculadoraEmprestimo()
+
+    # Act & Assert
+    with pytest.raises(PendenciaEmprestimoError) as exc_info:
+        calculadora.validar_emprestimo(
+            perfil=perfil,
+            livros_atuais=0,
+            livros_solicitados=1,
+            possui_pendencias=True,
+        )
+
+    assert isinstance(exc_info.value, RegraNegocioError)
+
+
+def test_usuario_com_pendencia_e_limite_excedido_lanca_erro_pendencia():
+    # Arrange
+    calculadora = CalculadoraEmprestimo()
+
+    # Act & Assert
+    with pytest.raises(PendenciaEmprestimoError):
+        calculadora.validar_emprestimo(
+            perfil=PerfilUsuario.GRADUACAO,
+            livros_atuais=3,
+            livros_solicitados=2,
+            possui_pendencias=True,
+        )
