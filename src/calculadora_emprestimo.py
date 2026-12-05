@@ -16,6 +16,14 @@ REGRAS_PERFIL = {
     PerfilUsuario.PROFESSOR: {"limite": 10, "prazo": 45},
 }
 
+DIAS_TOLERANCIA = 3
+LIMITE_DIAS_FAIXA_BASE = 10
+VALOR_DIA_BASE = Decimal("2.50")
+VALOR_BASE_10_DIAS = Decimal("25.00")
+VALOR_DIA_EXCEDENTE = Decimal("5.00")
+TETO_MAXIMO_MULTA = Decimal("150.00")
+DUAS_CASAS = Decimal("0.01")
+
 
 class CalculadoraEmprestimo:
     def validar_emprestimo(
@@ -41,4 +49,15 @@ class CalculadoraEmprestimo:
         return regras["prazo"]
 
     def calcular_multa(self, dias_atraso: int, perfil: PerfilUsuario) -> Decimal:
-        raise NotImplementedError("Método calcular_multa ainda não implementado.")
+        _ = perfil
+
+        if dias_atraso <= DIAS_TOLERANCIA:
+            return Decimal("0.00")
+
+        if dias_atraso <= LIMITE_DIAS_FAIXA_BASE:
+            multa = Decimal(dias_atraso) * VALOR_DIA_BASE
+            return multa.quantize(DUAS_CASAS)
+
+        dias_excedentes = dias_atraso - LIMITE_DIAS_FAIXA_BASE
+        multa = VALOR_BASE_10_DIAS + (Decimal(dias_excedentes) * VALOR_DIA_EXCEDENTE)
+        return min(multa, TETO_MAXIMO_MULTA).quantize(DUAS_CASAS)
