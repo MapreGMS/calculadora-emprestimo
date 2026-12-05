@@ -1,0 +1,22 @@
+# Ambiente virtual
+.venv/
+venv/
+
+# Caches e bytecode Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Pytest e cobertura
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.json
+
+# Arquivos de sistema e temporários
+.DS_Store
+*.log
+*.tmp
+*.swp
+*~
