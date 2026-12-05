@@ -310,3 +310,43 @@ def test_validar_emprestimo_indicador_pendencias_invalido_lanca_value_error(
             livros_solicitados=1,
             possui_pendencias=pendencia_invalida,
         )
+
+
+@pytest.mark.parametrize(
+    "perfil, limite, prazo_esperado",
+    [
+        (PerfilUsuario.GRADUACAO, 3, 15),
+        (PerfilUsuario.POS_GRADUACAO, 5, 30),
+        (PerfilUsuario.PROFESSOR, 10, 45),
+    ],
+)
+def test_usuario_sem_livros_atuais_pode_solicitar_limite_maximo_de_uma_vez(
+    perfil, limite, prazo_esperado
+):
+    # Arrange
+    calculadora = CalculadoraEmprestimo()
+
+    # Act
+    prazo = calculadora.validar_emprestimo(
+        perfil=perfil,
+        livros_atuais=0,
+        livros_solicitados=limite,
+        possui_pendencias=False,
+    )
+
+    # Assert
+    assert prazo == prazo_esperado
+
+
+def test_validar_emprestimo_perfil_invalido_tem_prioridade_sobre_pendencia():
+    # Arrange
+    calculadora = CalculadoraEmprestimo()
+
+    # Act & Assert
+    with pytest.raises(ValueError):
+        calculadora.validar_emprestimo(
+            perfil=None,
+            livros_atuais=0,
+            livros_solicitados=1,
+            possui_pendencias=True,
+        )
